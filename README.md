@@ -8,16 +8,26 @@ Sistema de reservas online para una barbería de barrio. Proyecto para ISY1102 S
 |---|---|
 | Frontend | React 19, Vite, TypeScript, Tailwind CSS 4, React Router |
 | Backend | Node.js, Express 5, TypeScript, Zod |
-| Base de datos | SQLite con TypeORM (ORM, equivalente a JPA/Hibernate) |
+| Base de datos | MySQL 8.0 (Docker) / SQLite (desarrollo local y tests) con TypeORM |
 | Seguridad | JWT, bcrypt, Helmet, rate limiting en login |
 | Pruebas | Vitest, Supertest, Testing Library |
 
 ## Requisitos
 
-- Node.js 20 o superior
-- pnpm 10
+- Docker y Docker Compose (para levantar todo el stack)
+- Opcional (desarrollo local sin Docker): Node.js 20+ y pnpm 10
 
-## Cómo levantarlo
+## Cómo levantarlo con Docker (recomendado)
+
+```bash
+docker compose up --build
+```
+
+- Web (Nginx): http://localhost:8080
+- API: http://localhost:3000/api
+- Base de datos: MySQL 8.0 (`filo_barberia`)
+
+## Cómo levantarlo en local (sin Docker)
 
 ```bash
 pnpm install

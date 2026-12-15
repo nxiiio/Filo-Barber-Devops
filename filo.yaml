@@ -1,0 +1,109 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: db }
+  template:
+    metadata:
+      labels: { app: db }
+    spec:
+      containers:
+        - name: db
+          image: mysql:8.0
+          ports:
+            - containerPort: 3306
+          env:
+            - { name: MYSQL_DATABASE, value: filo_barberia }
+            - { name: MYSQL_USER, value: filo }
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: filo-secrets, key: DB_PASSWORD }
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: filo-secrets, key: MYSQL_ROOT_PASSWORD }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+spec:
+  selector: { app: db }
+  ports:
+    - port: 3306
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: api }
+  template:
+    metadata:
+      labels: { app: api }
+    spec:
+      containers:
+        - name: api
+          image: TU_USUARIO/filo-api:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - { name: NODE_ENV, value: production }
+            - { name: PORT, value: "3000" }
+            - { name: DB_TYPE, value: mysql }
+            - { name: DB_HOST, value: db }
+            - { name: DB_PORT, value: "3306" }
+            - { name: DB_USER, value: filo }
+            - { name: DB_NAME, value: filo_barberia }
+            - { name: ADMIN_EMAIL, value: admin@filobarberia.cl }
+            - { name: TIME_ZONE, value: America/Santiago }
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: filo-secrets, key: DB_PASSWORD }
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: { name: filo-secrets, key: JWT_SECRET }
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: filo-secrets, key: ADMIN_PASSWORD }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector: { app: api }
+  ports:
+    - port: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: web
+          image: TU_USUARIO/filo-web:latest
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  type: NodePort
+  selector: { app: web }
+  ports:
+    - port: 80

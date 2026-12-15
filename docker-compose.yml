@@ -1,0 +1,47 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: filo_barberia
+      MYSQL_USER: filo
+      MYSQL_PASSWORD: filo
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_TYPE: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: filo
+      DB_PASSWORD: filo
+      DB_NAME: filo_barberia
+      JWT_SECRET: cambia-este-secreto-en-produccion-min-32-chars
+      ADMIN_EMAIL: admin@filobarberia.cl
+      ADMIN_PASSWORD: FiloAdmin2026!
+      TIME_ZONE: America/Santiago
+    ports:
+      - "3000:3000"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  mysql_data:
